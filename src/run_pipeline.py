@@ -3,6 +3,7 @@
 Jeśli ustawiona jest zmienna STATUS_PORT, po zakończeniu kontener działa dalej
 i udostępnia endpoint /status z metrykami (dla usługi visualize).
 """
+
 import json
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -30,7 +31,10 @@ def serve_status(port: int, metrics: dict) -> None:
             self.wfile.write(body)
 
         def log_message(self, fmt, *args):
-            print(f"[status] {self.client_address[0]} -> {self.command} {self.path}", flush=True)
+            print(
+                f"[status] {self.client_address[0]} -> {self.command} {self.path}",
+                flush=True,
+            )
 
     print(f"[status] Endpoint /status dostępny na porcie {port}", flush=True)
     HTTPServer(("0.0.0.0", port), Handler).serve_forever()

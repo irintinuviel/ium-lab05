@@ -1,4 +1,5 @@
 """Usługa visualize: czeka na usługę train po nazwie, potem serwuje wyniki."""
+
 import json
 import os
 import time
@@ -20,12 +21,18 @@ def wait_for_train() -> dict:
             with urllib.request.urlopen(TRAIN_URL, timeout=3) as resp:
                 status = json.loads(resp.read().decode("utf-8"))
             if status.get("status") == "ready":
-                print(f"[visualize] Połączono z usługą train ({TRAIN_URL}) "
-                      f"w próbie {attempt}: {status}", flush=True)
+                print(
+                    f"[visualize] Połączono z usługą train ({TRAIN_URL}) "
+                    f"w próbie {attempt}: {status}",
+                    flush=True,
+                )
                 return status
         except Exception as exc:  # usługa jeszcze nie odpowiada
-            print(f"[visualize] Próba {attempt}/{MAX_RETRIES}: train niedostępny "
-                  f"({type(exc).__name__}), czekam {RETRY_DELAY} s...", flush=True)
+            print(
+                f"[visualize] Próba {attempt}/{MAX_RETRIES}: train niedostępny "
+                f"({type(exc).__name__}), czekam {RETRY_DELAY} s...",
+                flush=True,
+            )
         time.sleep(RETRY_DELAY)
     raise SystemExit(f"[visualize] Usługa train nie odpowiedziała: {TRAIN_URL}")
 
@@ -36,7 +43,7 @@ def make_handler(status: dict):
     class Handler(SimpleHTTPRequestHandler):
         def do_GET(self):
             if self.path != "/":
-                return super().do_GET()        # np. /wyniki.txt, /metrics.json
+                return super().do_GET()  # np. /wyniki.txt, /metrics.json
             html = (
                 "<!DOCTYPE html><html lang='pl'><head><meta charset='utf-8'>"
                 "<title>Wyniki treningu</title></head><body>"

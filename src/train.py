@@ -1,4 +1,5 @@
 """Etap 2: trening modelu i zapis do models/."""
+
 import os
 from pathlib import Path
 
@@ -28,8 +29,9 @@ def build_model() -> Pipeline:
     if MODEL_TYPE == "logistic_regression":
         clf = LogisticRegression(C=C, max_iter=MAX_ITER)
     elif MODEL_TYPE == "random_forest":
-        clf = RandomForestClassifier(n_estimators=N_ESTIMATORS,
-                                     random_state=RANDOM_SEED)
+        clf = RandomForestClassifier(
+            n_estimators=N_ESTIMATORS, random_state=RANDOM_SEED
+        )
     else:
         raise ValueError(f"Nieznany MODEL_TYPE: {MODEL_TYPE}")
     return Pipeline([("scaler", StandardScaler()), ("clf", clf)])
@@ -46,11 +48,15 @@ def main() -> None:
     joblib.dump(model, MODEL_PATH)
     if API_KEY:
         # symulacja: tu model mógłby zostać wysłany do rejestru modeli
-        print(f"[train] API_KEY otrzymany ({len(API_KEY)} znaków) - "
-              "uwierzytelnienie w rejestrze modeli (symulacja)")
+        print(
+            f"[train] API_KEY otrzymany ({len(API_KEY)} znaków) - "
+            "uwierzytelnienie w rejestrze modeli (symulacja)"
+        )
     else:
         print("[train] Brak API_KEY - pomijam wysyłkę do rejestru modeli")
-    print(f"[train] Wytrenowano {MODEL_TYPE} na {len(X_train)} próbkach, zapisano: {MODEL_PATH}")
+    print(
+        f"[train] Wytrenowano {MODEL_TYPE} na {len(X_train)} próbkach, zapisano: {MODEL_PATH}"
+    )
 
 
 if __name__ == "__main__":

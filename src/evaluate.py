@@ -1,4 +1,5 @@
 """Etap 3: ewaluacja zapisanego modelu, bez ponownego treningu."""
+
 import json
 import os
 from pathlib import Path
@@ -36,8 +37,11 @@ def main() -> dict:
         f.write(report)
 
     # metryki w formacie JSON - odczytywane przez usługę visualize
-    metrics = {"model_type": MODEL_TYPE, "accuracy": round(acc, 4),
-               "n_test": len(y_test)}
+    metrics = {
+        "model_type": MODEL_TYPE,
+        "accuracy": round(acc, 4),
+        "n_test": len(y_test),
+    }
     Path(METRICS_PATH).write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
     print(f"[evaluate] Accuracy: {acc:.4f}")

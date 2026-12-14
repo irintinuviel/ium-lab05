@@ -1,4 +1,5 @@
 """Etap 1: wczytanie i przygotowanie danych."""
+
 import os
 from pathlib import Path
 
@@ -19,8 +20,9 @@ def load_data(path: str) -> pd.DataFrame:
     return pd.read_csv(path)
 
 
-def split_data(df: pd.DataFrame, test_size: float, seed: int,
-               target: str = TARGET_COLUMN):
+def split_data(
+    df: pd.DataFrame, test_size: float, seed: int, target: str = TARGET_COLUMN
+):
     """Dzieli dane na (X_train, X_test, y_train, y_test) z zachowaniem proporcji klas."""
     if df.empty:
         raise ValueError("Zbiór danych jest pusty")
@@ -31,8 +33,7 @@ def split_data(df: pd.DataFrame, test_size: float, seed: int,
 
     X = df.drop(columns=target)
     y = df[target]
-    return train_test_split(X, y, test_size=test_size,
-                            random_state=seed, stratify=y)
+    return train_test_split(X, y, test_size=test_size, random_state=seed, stratify=y)
 
 
 def export_wine(path: str) -> None:

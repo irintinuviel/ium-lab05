@@ -8,3 +8,4 @@ models/*.joblib
 models/*.pkl
 results/*.txt
 results/*.json
+.ruff_cache/
