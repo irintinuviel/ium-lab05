@@ -31,7 +31,7 @@ def split_data(
     if not 0 < test_size < 1:
         raise ValueError("test_size musi być z przedziału (0, 1)")
 
-    X = df.drop(columns=target)
+    X=df.drop( columns = target )
     y = df[target]
     return train_test_split(X, y, test_size=test_size, random_state=seed, stratify=y)
 
