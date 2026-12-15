@@ -24,7 +24,7 @@ pipeline {
         MODEL_PATH    = 'models/model.pkl'
         RESULTS_PATH  = 'results/wyniki.txt'
         METRICS_PATH  = 'results/metrics.json'
-        MIN_ACCURACY  = '1.01'      // próg jakości modelu (etap Evaluate)
+        MIN_ACCURACY  = '0.90'      // próg jakości modelu (etap Evaluate)
     }
 
     stages {
