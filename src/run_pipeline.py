@@ -44,9 +44,9 @@ def main() -> None:
     print("=== Etap 1/3: przygotowanie danych ===", flush=True)
     data_prep.main()
     print("=== Etap 2/3: trening ===", flush=True)
-    train.main()
+    train.main([])
     print("=== Etap 3/3: ewaluacja ===", flush=True)
-    metrics = evaluate.main()
+    metrics = evaluate.main([])
     print("=== Pipeline zakończony ===", flush=True)
 
     if STATUS_PORT:

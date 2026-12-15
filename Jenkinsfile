@@ -1,14 +1,19 @@
-// Lab 8 - pipeline CI projektu ML (pipeline jako kod)
+// Lab 9 - pełny potok ML: Checkout -> Build -> Lint -> Test
+//         -> Data prep -> Train -> Evaluate (próg jakości) -> archiwizacja
 pipeline {
-    // Checkout odbywa się na węźle Jenkinsa (ma gita),
-    // pozostałe etapy w kontenerze z obrazu z lab. 5
+    // Checkout na węźle Jenkinsa (ma gita), pozostałe etapy w kontenerze z lab. 5
     agent any
 
     options {
         skipDefaultCheckout()       // pobranie kodu robi jawnie etap Checkout
     }
 
-    // konfiguracja pipeline'u ML (jak env w ci.yml z lab. 6)
+    // wartość podawana przy starcie: Build with Parameters
+    parameters {
+        string(name: 'REG_C', defaultValue: '1.0',
+               description: 'Siła regularyzacji C regresji logistycznej (liczba > 0)')
+    }
+
     environment {
         DATA_PATH     = 'data/wine.csv'
         TARGET_COLUMN = 'target'
@@ -16,31 +21,29 @@ pipeline {
         RANDOM_SEED   = '42'
         MODEL_TYPE    = 'logistic_regression'
         MAX_ITER      = '1000'
-        C             = '1.0'
-        N_ESTIMATORS  = '100'
         MODEL_PATH    = 'models/model.pkl'
         RESULTS_PATH  = 'results/wyniki.txt'
         METRICS_PATH  = 'results/metrics.json'
+        MIN_ACCURACY  = '0.90'      // próg jakości modelu (etap Evaluate)
     }
 
     stages {
         stage('Checkout') {
             steps {
-                checkout scm        // repozytorium i gałąź z konfiguracji joba
+                checkout scm
             }
         }
 
-        stage('CI w kontenerze ium-train') {
+        stage('Potok ML w kontenerze ium-train') {
             agent {
                 docker {
-                    image 'ium-train:1.0'   // obraz z lab. 5 (Python 3.11 + uv + biblioteki)
-                    reuseNode true          // ten sam workspace co etap Checkout
+                    image 'ium-train:1.0'   // obraz z lab. 5
+                    reuseNode true          // ten sam workspace co Checkout
                 }
             }
             stages {
                 stage('Build') {
                     steps {
-                        // wariant 1: zwykły requirements.txt
                         sh 'uv pip install --system -r requirements.txt'
                     }
                 }
@@ -55,10 +58,21 @@ pipeline {
                         sh 'uv run pytest -v'
                     }
                 }
+                stage('Data prep') {
+                    steps {
+                        sh 'uv run python src/data_prep.py'
+                    }
+                }
                 stage('Train') {
                     steps {
-                        // data_prep -> train -> evaluate, model w models/model.pkl
-                        sh 'uv run python src/run_pipeline.py'
+                        // parametr trafia do powłoki jako zmienna środowiskowa
+                        sh 'uv run python src/train.py --C "$REG_C"'
+                    }
+                }
+                stage('Evaluate') {
+                    steps {
+                        // kod wyjścia 1, gdy accuracy < MIN_ACCURACY
+                        sh 'uv run python src/evaluate.py --min-accuracy "$MIN_ACCURACY"'
                     }
                 }
             }
@@ -67,8 +81,8 @@ pipeline {
 
     post {
         success {
-            // tylko model z przebiegu, w którym wszystkie etapy przeszły
-            archiveArtifacts artifacts: 'models/model.pkl, results/wyniki.txt, results/metrics.json',
+            // model i liczby, które go opisują - zawsze razem, w jednym przebiegu
+            archiveArtifacts artifacts: 'models/model.pkl, results/metrics.json, results/wyniki.txt',
                              fingerprint: true
         }
         failure {

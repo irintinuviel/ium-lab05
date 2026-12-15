@@ -1,5 +1,6 @@
 """Etap 2: trening modelu i zapis do models/."""
 
+import argparse
 import os
 from pathlib import Path
 
@@ -24,10 +25,10 @@ MODEL_PATH = os.getenv("MODEL_PATH", "models/model.joblib")
 API_KEY = os.getenv("API_KEY")  # sekret - nigdy nie wypisujemy jego wartości
 
 
-def build_model() -> Pipeline:
+def build_model(c: float = C) -> Pipeline:
     """Tworzy Pipeline: skalowanie + klasyfikator wybrany w MODEL_TYPE."""
     if MODEL_TYPE == "logistic_regression":
-        clf = LogisticRegression(C=C, max_iter=MAX_ITER)
+        clf = LogisticRegression(C=c, max_iter=MAX_ITER)
     elif MODEL_TYPE == "random_forest":
         clf = RandomForestClassifier(
             n_estimators=N_ESTIMATORS, random_state=RANDOM_SEED
@@ -37,11 +38,26 @@ def build_model() -> Pipeline:
     return Pipeline([("scaler", StandardScaler()), ("clf", clf)])
 
 
-def main() -> None:
+def parse_args(argv=None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Trening modelu")
+    parser.add_argument(
+        "--C",
+        type=float,
+        default=C,
+        help="siła regularyzacji LogisticRegression (mniejsza = silniejsza)",
+    )
+    args = parser.parse_args(argv)
+    if args.C <= 0:
+        parser.error("--C musi być większe od 0")
+    return args
+
+
+def main(argv=None) -> None:
+    args = parse_args(argv)
     df = load_data(DATA_PATH)
     X_train, _, y_train, _ = split_data(df, TEST_SIZE, RANDOM_SEED)
 
-    model = build_model()
+    model = build_model(args.C)
     model.fit(X_train, y_train)
 
     Path(MODEL_PATH).parent.mkdir(parents=True, exist_ok=True)
@@ -55,7 +71,8 @@ def main() -> None:
     else:
         print("[train] Brak API_KEY - pomijam wysyłkę do rejestru modeli")
     print(
-        f"[train] Wytrenowano {MODEL_TYPE} na {len(X_train)} próbkach, zapisano: {MODEL_PATH}"
+        f"[train] Wytrenowano {MODEL_TYPE} (C={args.C}) na {len(X_train)} próbkach, "
+        f"zapisano: {MODEL_PATH}"
     )
 
 
